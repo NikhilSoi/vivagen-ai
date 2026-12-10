@@ -62,3 +62,23 @@ for(const p of document.querySelectorAll('p')) {
  if(p.textContent==='Three assignment-aligned questions and two numerical challenges. All numerical scenarios are hypothetical. No data is sent to a server.')
  p.textContent='Three deal-based questions and two numerical challenges. AI mode researches public sources; offline mode uses the question bank. All numerical scenarios are hypothetical.';
 }
+
+// Public class deal catalogue: company pairs only.
+const classDeals = [["SAP","Qualtrics"],["Intuit","Credit Karma"],["PayPal","iZettle"],["PepsiCo","Poppi"],["L’Oréal","Aesop"],["Walmart","Vizio"],["Zijin Mining Group","Continental Gold"],["Facebook","Oculus VR"],["Facebook","Instagram"],["Uber","Careem"],["Google","Nest"],["Uber","Postmates"],["Google","YouTube"],["e.l.f. Beauty","Rhode"],["Stora Enso","De Jong Packaging"],["Cisco","AppDynamics"],["Coca-Cola","BodyArmor"],["Apple","Beats Electronics"],["Microsoft","Mojang"],["Salesforce","MuleSoft"],["Walmart","Jet.com"],["Amazon","Twitch"],["Google","Fitbit"],["Nvidia",""],["DoorDash","Wolt"],["eBay","Skype"],["Callaway","Topgolf"],["Amazon","Zappos"],["Unilever","Dollar Shave Club"],["VF Corporation","Supreme"],["Amazon","Zoox"],["Shopify","Deliverr"],["PayPal","Honey"],["Workday","Adaptive Insights"],["LinkedIn","Lynda.com"],["Estée Lauder","Deciem"],["Diageo","Casamigos"],["Adobe","Frame.io"],["Adobe","Marketo"],["Amazon","Ring"],["Microsoft","GitHub"],["Etsy","Depop"],["Tencent","Supercell"]];
+const dealPanel = el('div'); dealPanel.style.gridColumn='1 / -1';
+const dealLabel=el('label','Find a class deal');
+const dealPicker=el('input');dealPicker.id='classDeal';dealPicker.setAttribute('list','classDealOptions');dealPicker.placeholder='Search acquirer or target…';dealPicker.autocomplete='off';dealPicker.setAttribute('aria-describedby','dealHelp');
+const dealOptions=el('datalist');dealOptions.id='classDealOptions';
+const dealEntries=classDeals.map(([acquirer,target])=>({acquirer,target,label:acquirer+' → '+(target||'Target to confirm')}));
+dealEntries.sort((a,b)=>a.label.localeCompare(b.label)).forEach(d=>{const option=el('option');option.value=d.label;dealOptions.append(option)});
+const dealHelp=el('p','42 ready-to-select deals · Nvidia target pending. You can also enter any company pair below.','muted');dealHelp.id='dealHelp';dealHelp.style.margin='7px 0 2px';
+dealLabel.append(dealPicker);dealPanel.append(dealLabel,dealOptions,dealHelp);$('student').parentElement.before(dealPanel);
+dealPicker.oninput=()=>{
+ const match=dealEntries.find(d=>d.label===dealPicker.value);
+ if(!match)return;
+ $('acquirer').value=match.acquirer;$('target').value=match.target;
+ dealHelp.textContent=match.target?'Selected: '+match.acquirer+' acquires '+match.target+'. AI mode researches the deal; offline mode uses generic questions.':'Nvidia selected. Enter the acquisition target below when confirmed.';
+ if(!match.target)$('target').focus();
+};
+const resetWithDeals=$('reset').onclick;
+$('reset').onclick=()=>{resetWithDeals();if(!qs.length){dealPicker.value='';dealHelp.textContent='42 ready-to-select deals · Nvidia target pending. You can also enter any company pair below.';}};
